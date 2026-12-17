@@ -1,16 +1,90 @@
-# React + Vite
+# Куда поехать на выходные
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Многостраничное React-приложение, которое одним запросом получает прогноз погоды Open-Meteo на ближайшие выходные для выбранных мест (до 10), оценивает их по формуле (0–100) с учётом профиля отдыха и расстояния от дома и строит рейтинг с вердиктом («Едем!», «Можно», «Лучше дома», «Далеко ради такой погоды»).
 
-Currently, two official plugins are available:
+## Личный вариант и уровень
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Вариант:** № 1
+- **Дом по умолчанию:** Алматы (`43.25, 76.92`)
+- **Профиль по умолчанию:** `mountains` (горы, 12–22 °C)
+- **Задача варианта:** График максимальной температуры по дням для выбранного места на чистом SVG без библиотек (`src/components/TempChartSvg.jsx`)
+- **Уровень:** Продвинутый:
+  - Ссылка на подборку мест (`?places=...&home=...`) — открыв её, другой человек видит тот же рейтинг
+  - Отмена устаревших запросов через `AbortController` при быстрой смене мест или поиске
+  - Свой профиль отдыха: пользователь задаёт диапазон температур и веса 4 показателей (сумма весов = 100, проверяется чистой функцией `isValidCustomProfile` и тестами)
+  - Сравнение прогноза с «нормой» за те же даты прошлого года через Open-Meteo Historical Archive API (`getHistoricalNorm`)
 
-## React Compiler
+## Запуск и проверка
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev      # локальная разработка
+npm test         # 19 unit-тестов контракта src/lib/weekend.js
+npm run build    # production-сборка
+```
 
-## Expanding the Oxlint configuration
+## Журнал данных (реальные ответы Open-Meteo API)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### 1. Ответ для одного места vs для нескольких мест
+
+Запрос для одного места (`latitude=43.16&longitude=77.06`) возвращает **объект** (`src/lib/fixtures/forecast-single.json`):
+
+```json
+{
+  "latitude": 43.198593,
+  "longitude": 77.104485,
+  "timezone": "Asia/Almaty",
+  "daily": {
+    "time": ["2026-12-19", "2026-12-20"],
+    "temperature_2m_max": [2.3, 0.6],
+    "precipitation_probability_max": [6, 27],
+    "sunshine_duration": [28761.08, 28799.98],
+    "wind_speed_10m_max": [4.5, 5.0]
+  }
+}
+```
+
+Запрос для двух мест (`latitude=43.16,43.87&longitude=77.06,77.06`) возвращает **массив объектов** (`src/lib/fixtures/forecast-multi.json`):
+
+```json
+[
+  {
+    "latitude": 43.198593,
+    "longitude": 77.104485,
+    "daily": { "time": ["2026-12-19", "2026-12-20"], "temperature_2m_max": [2.3, 0.6] }
+  },
+  {
+    "latitude": 43.890293,
+    "longitude": 77.06301,
+    "daily": { "time": ["2026-12-19", "2026-12-20"], "temperature_2m_max": [4.8, 2.3] }
+  }
+]
+```
+
+Функция `normalizeResponse(json)` в `src/lib/weekend.js` приводит любой ответ к массиву.
+
+### 2. Неоднозначность геокодинга в Казахстане
+
+Поиск по названию **«Аксу»** (`geocoding-api.open-meteo.com/v1/search?name=Аксу&count=10&language=ru&countryCode=KZ`) возвращает сразу несколько населённых пунктов в разных областях (`src/lib/fixtures/geocoding.json`):
+
+```json
+{
+  "results": [
+    { "id": 1524298, "name": "Аксу", "latitude": 52.04023, "longitude": 76.92748, "admin1": "Pavlodarskaya Oblast’" },
+    { "id": 1525462, "name": "Аксу", "latitude": 42.42193, "longitude": 69.82709, "admin1": "Туркестанская область" },
+    { "id": 1526271, "name": "Аксу", "latitude": 52.44422, "longitude": 71.95761, "admin1": "Акмолинская область" }
+  ]
+}
+```
+
+На странице `/places` выводится название вместе с регионом (`admin1`) и координатами, чтобы пользователь мог выбрать нужное место.
+
+### 3. Ошибка на дату дальше 16 дней вперёд
+
+При запросе прогноза на `start_date=2027-01-20` API вернул **HTTP 400** (`src/lib/fixtures/forecast-error-400.txt`):
+
+```json
+{"reason":"Parameter 'start_date' is out of allowed range from 2026-09-15 to 2027-01-01","error":true}
+```
+
+В `src/api/meteo.js` статус `400` перехватывается и преобразуется в понятное сообщение пользователю: «Запрос отклонён сервером (HTTP 400): прогноз доступен только на ближайшие 16 дней (...)».
