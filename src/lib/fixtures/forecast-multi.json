@@ -1,0 +1,79 @@
+[
+    {
+        "latitude": 43.198593,
+        "longitude": 77.104485,
+        "generationtime_ms": 0.11205673217773438,
+        "utc_offset_seconds": 18000,
+        "timezone": "Asia/Almaty",
+        "timezone_abbreviation": "GMT+5",
+        "elevation": 1695.0,
+        "daily_units": {
+            "time": "iso8601",
+            "temperature_2m_max": "\u00b0C",
+            "precipitation_probability_max": "%",
+            "sunshine_duration": "s",
+            "wind_speed_10m_max": "km/h"
+        },
+        "daily": {
+            "time": [
+                "2026-12-19",
+                "2026-12-20"
+            ],
+            "temperature_2m_max": [
+                2.3,
+                0.6
+            ],
+            "precipitation_probability_max": [
+                6,
+                27
+            ],
+            "sunshine_duration": [
+                28761.08,
+                28799.98
+            ],
+            "wind_speed_10m_max": [
+                4.5,
+                5.0
+            ]
+        }
+    },
+    {
+        "latitude": 43.90158,
+        "longitude": 77.045456,
+        "generationtime_ms": 0.07593631744384766,
+        "utc_offset_seconds": 18000,
+        "timezone": "Asia/Almaty",
+        "timezone_abbreviation": "GMT+5",
+        "elevation": 501.0,
+        "location_id": 1,
+        "daily_units": {
+            "time": "iso8601",
+            "temperature_2m_max": "\u00b0C",
+            "precipitation_probability_max": "%",
+            "sunshine_duration": "s",
+            "wind_speed_10m_max": "km/h"
+        },
+        "daily": {
+            "time": [
+                "2026-12-19",
+                "2026-12-20"
+            ],
+            "temperature_2m_max": [
+                -0.8,
+                1.1
+            ],
+            "precipitation_probability_max": [
+                6,
+                12
+            ],
+            "sunshine_duration": [
+                13554.86,
+                24575.82
+            ],
+            "wind_speed_10m_max": [
+                12.6,
+                17.7
+            ]
+        }
+    }
+]
